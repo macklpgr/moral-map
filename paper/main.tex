@@ -1,0 +1,372 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=26mm,bottom=27mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,microtype,fancyhdr,xcolor,booktabs,array,tikz}
+\usepackage[unicode=true,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{coal}{HTML}{242424}
+\definecolor{muted}{HTML}{494949}
+\hypersetup{pdftitle={The price of ranking worlds},
+pdfauthor={Mack Grenfell},
+pdfsubject={A complete, machine-checked map of thirteen principles in population ethics},
+linkcolor=coal,citecolor=coal,urlcolor=coal}
+\pagestyle{fancy}\fancyhf{}\renewcommand\headrulewidth{0pt}
+\fancyhead[L]{\small\itshape\color{muted}The price of ranking worlds}
+\fancyhead[R]{\small\color{muted}\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\color{muted}\thepage}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3ex plus -1ex minus -.2ex}
+{1.25ex plus .2ex}{\normalfont\large\bfseries\color{coal}}}
+\makeatother
+\newtheoremstyle{paper}{8pt}{8pt}{\itshape}{}{\color{coal}\bfseries}{.}{.5em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\at}[2]{#1{\cdot}[#2]}
+\newcommand{\good}{\succcurlyeq}
+\newcommand{\better}{\succ}
+\newcommand{\pr}[1]{\textup{\textsf{#1}}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\widowpenalty=9000\clubpenalty=9000
+\begin{center}
+{\fontsize{23}{27}\selectfont The price of ranking worlds\par}
+\vspace{2.5mm}
+{\itshape A complete, machine-checked map of thirteen principles in population ethics\par}
+\vspace{4mm}
+Mack Grenfell\\[1mm]
+28 December 2026
+\end{center}
+
+\begin{abstract}\noindent
+Take thirteen principles for comparing populations, among them Pareto, separability, mere addition and the avoidance of
+the repugnant conclusion. Lifetime welfare takes integer values. We decide, for each of the $2^{13}$ sets of principles,
+whether some complete and transitive ranking of all finite populations satisfies it. In a strict reading of the
+principles there are exactly $26$ minimal inconsistent sets and $14$ maximal consistent ones, each realised by an explicit
+ranking. In a loose reading the numbers are $27$ and $16$. In both, and in every reading in between, each ranking violates
+at least three principles, and a ranking can violate only three in exactly five ways, the same five each time. The price depends on
+the setting. If some lives are infinitely better or worse than others it falls from three to one. If incomparability is allowed and
+the principles are read permissively it falls to zero, and it also does so if ``at least as good as'' need not be transitive.
+All results are proved in Lean~4.
+\end{abstract}
+
+\section{The result}\label{sec:intro}
+A \emph{population} is a finite multiset of integers, the lifetime welfare of its members, with $0$ neutral. Write
+$\at nx$ for $n$ lives at level $x$, and $X+Y$ for the union of disjoint populations. A comparison $\good$ is a relation on
+populations, read ``at least as good as'', and $X\better Y$ means $X\good Y$ and not $Y\good X$. A \emph{ranking} is a
+comparison that is complete and transitive. Levels $1,2,3$ are \emph{barely good} and $-1,-2,-3$ \emph{mildly bad}.
+
+Population ethics has many theorems saying that some short list of principles cannot be held
+together~\cite{parfit,ng,huemer,arr2011,bbd}. Table~\ref{tab:principles} lists thirteen principles that appear in this
+literature or are close to ones that do. We ask for the whole picture at once: exactly which sets can be held together?
+
+\begin{theorem}[Same five]\label{thm:five}
+Read each principle in the loose sense, the strict sense, or any sense between the two. Then every ranking violates at least
+three of the thirteen. If it violates only three, they are one of
+\[
+\{\pr N,\pr Q,\pr U\},\quad \{\pr E,\pr U,\pr O\},\quad \{\pr N,\pr M,\pr X\},\quad \{\pr N,\pr M,\pr U\},\quad \{\pr E,\pr N,\pr U\},
+\]
+and each of these five triples is the full list of violations of some ranking.
+\end{theorem}
+
+We call the smallest number of principles that must be violated the \emph{price}. Here it is three. On each of the five cheapest
+routes either equality (\pr E) or the limit on priority (\pr N) is lost, and so is either the claim that extra happy people do not
+improve the world (\pr U) or both \pr M and \pr X.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{128mm}@{}}
+\toprule
+\pr S & \emph{Separability.} $X+Z\good Y+Z$ if and only if $X\good Y$.\\
+\pr P & \emph{Pareto} (anonymous). Same size, matched one to one, nobody worse off, not identical: better.\\
+\pr E & \emph{Equality}~\cite{ng}. $\at nx\better B$ whenever $B$ has size $n$ and a smaller total.\\
+\pr N & \emph{Limited priority}~\cite{arr2011}. For every level $z$ there are $y\ge3$, $u>y$ and $n>0$ with
+ $\at nx+[z]+F\good B+[z{+}1]+F$ for all $x\ge u$, all $F$ and all $B$ of size $n$ within $[1,y]$. \emph{Strict:} for every $z$ and every $y\ge3$.\\
+\pr M & \emph{Mere addition.} $X+[x]\good X$ for $x>0$.\\
+\pr B & \emph{Bad lives hurt.} $X\better X+[x]$ for $x<0$.\\
+\pr D & \emph{Non-sadism}~\cite{arr2011}. $X+Y\good X+Z$ if $Y\ne\emptyset$ is all positive and $Z\neq\emptyset$ all negative.\\
+\pr Q & \emph{Quality.} For some $u>y\ge3$ and $n>0$, $\at nu\good B$ for every non-empty $B$ within $[1,y]$. \emph{Strict:} for some $u>y\ge3$ and every $n>0$, whenever $B$ has at least $n$ members.\\
+\pr V & \emph{Quality with suffering.} As \pr Q, with $B+\at mx$ in place of $B$, for some $m>0$, $x<0$.\\
+\pr U & \emph{No gain from addition.} $X\good X+[x]$ for $x>0$.\\
+\pr O & \emph{No offsetting.} For some $x<0$, $X\good X+[x]+Y$ for all $X$ and all $Y$ with only positive levels.\\
+\pr W & \emph{Terrible over mild.} For some $u<y\le-3$ and $n>0$, $B\good\at nu$ for every non-empty $B$ within $[y,-1]$. \emph{Strict:} as for \pr Q.\\
+\pr X & \emph{Existence.} $Y\better\emptyset$ for some $Y$ with only positive levels. \emph{Strict:} $\at ry\better\emptyset$ for some $y>0$ and arbitrarily large $r$.\\
+\bottomrule
+\end{tabular}
+\caption{The thirteen principles. \pr Q, \pr V and \pr W say that the Repugnant Conclusion, the Very Repugnant Conclusion and
+the Reverse Repugnant Conclusion are avoided. \pr U is one half of the neutrality intuition. Where no strict sense is given the two agree.}
+\label{tab:principles}
+\end{table}
+
+Two readings are needed because the literature is not uniform, and because a loose reading lets in cheap examples. For
+instance, the loose \pr N only limits losses that end among barely good lives.
+
+\paragraph{What is new.}
+Most of the clashes below are known or are close variants of known ones. Searching for clashes by computer goes back to
+Geist and Endriss~\cite{ge}, who found $84$ impossibility theorems about ranking sets of objects. In population ethics there
+are three recent public projects. Two of them~\cite{sark,hiina} list minimal inconsistent and maximal consistent sets
+of conditions over bounded domains. As their authors say, consistency there does not carry over to all populations. The
+third~\cite{wn} gives comparisons of all populations for two particular sets of conditions. What we add is the other half for every
+set at once, an explicit ranking of \emph{all} finite populations whenever there is no clash. With
+it the list of clashes is provably complete, and results such as Theorem~\ref{thm:five} become possible. We have not found
+Theorem~\ref{thm:five}, or a classification of this kind, elsewhere. We know Carlson~\cite{carlson98} only through its published extract and other authors' accounts.
+
+\section{The two maps}\label{sec:maps}
+
+\begin{theorem}[Strict map]\label{thm:strict}
+In the strict sense, a set of principles is satisfied by some ranking if and only if it contains none of these $26$ sets:
+\begin{center}\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+addition & \pr{EMQ}\quad \pr{PMU}\quad \pr{EMU}\quad \pr{UX}\\[2pt]
+offsetting & \pr{NDU} with \pr P, \pr E or \pr B;\quad \pr{NDO} with \pr P, \pr E or \pr B;\quad \pr{NMO} with \pr P or \pr E;\\
+ & \pr{NMBU}\quad \pr{NMBO}\quad \pr{NUW} with \pr P or \pr E;\quad \pr{NOW} with \pr P or \pr E;\quad \pr{NOX}\\[2pt]
+quality & \pr{ENDQ}\quad and \pr{SEN} with \pr{DV}, \pr{MV}, \pr{BW}, \pr{DW}, \pr{QW} or \pr{VW}
+\end{tabular}
+\end{center}
+None of the $26$ contains another. The maximal satisfiable sets are the $14$ in Table~\ref{tab:theories}.
+\end{theorem}
+
+\begin{theorem}[Loose map]\label{thm:loose}
+In the loose sense the same holds with $27$ sets. They are those of Theorem~\ref{thm:strict} with \pr{NOX} and \pr{ENDQ}
+replaced by \pr{NMOX}, \pr{SNDOX} and \pr{SENDQ}. There are $16$ maximal satisfiable sets.
+\end{theorem}
+
+Several clashes come in pairs that differ only in \pr P and \pr E, so the number $26$ has no significance of its own. The
+sets matter, and so does the fact that there are no others.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{93mm}ll@{}}
+\toprule
+Compare by, in order & Violates & \\
+\midrule
+terrible; total & \pr{N\,Q\,U} & 3\\
+excellent $+$ terrible; total & \pr{E\,U\,O} & 3\\
+terrible; negative; fewer people; total & \pr{N\,M\,X} & 3\\
+terrible; negative; total $-\,4\,\times$ size & \pr{N\,M\,U} & 3\\
+terrible; excellent; total & \pr{E\,N\,U} & 3\\
+\addlinespace
+fewer people; total & \pr{M\,D\,W\,X} & 4\\
+unpaid debt; total & \pr{S\,Q\,U\,O} & 4\\
+terrible; negative & \pr{P\,E\,N\,X} & 4\\
+nothing (all populations equally good) & \pr{P\,E\,B\,X} & 4\\
+\addlinespace
+total & \pr{Q\,V\,U\,O\,W} & 5\\
+total $-\,3\,\times$ size & \pr{M\,D\,U\,O\,W} & 5\\
+unpaid debt; total $-\,4\,\times$ size & \pr{S\,M\,D\,U\,O} & 5\\
+fewer positive lives; excellent $+$ terrible; total & \pr{P\,E\,M\,D\,X} & 5\\
+total $+\,4\,\times$ size & \pr{B\,D\,Q\,V\,U\,O} & 6\\
+\bottomrule
+\end{tabular}
+\caption{Rankings for the strict map. Each compares two populations by the first score, and by the next in case of a tie. The
+scores add up over people: \emph{terrible} is $\min(0,w+3)$, \emph{negative} is $\min(0,w)$, \emph{excellent} is $\max(0,w-3)$.
+\emph{Unpaid debt} is $\min(0,\sum\text{excellent}+\sum\text{terrible})$, so excellent lives can pay off terrible ones but earn no credit beyond that.}
+\label{tab:theories}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:five} from the maps]
+For any two principles some loose clash avoids both, and for any three that are not one of the five triples some loose clash avoids
+all three. This is a finite check on the list. A loose clash is also a clash in any stronger reading. The first five
+rankings in Table~\ref{tab:theories} satisfy the other ten principles in the strict sense, so in any weaker one.
+\end{proof}
+
+\section{Why the clashes hold}\label{sec:clashes}
+Each clash is a loop. Every step goes to a population at least as good as the last, and one step is strictly better, yet the
+loop returns to its start. In the displays below, read from right to left. No proof uses completeness. We give the main steps and one example of each kind.
+
+\begin{lemma}[Lifting]\label{lem:lift}
+Assume a reflexive and transitive comparison satisfying \pr N. For any $m$ and any levels $z\le t$ there are $u\ge4$ and $k$ such that
+$\at kx+\at mz+F\good \at k3+\at mt+F$ for all $x\ge u$ and all $F$. In the strict sense the same holds for $m=1$ with any
+level $y\ge3$ in place of $3$ and $u>y$.
+\end{lemma}
+\begin{proof}
+Apply \pr N once for each step of each life, adding up the numbers of people who fall and taking the largest threshold.
+Those not yet involved are part of the background $F$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=3.4mm,y=4.6mm,line width=.5pt]
+\newcommand{\world}[3]{\foreach \i in {1,...,#2}{\filldraw[fill=black!#3,draw=white,line width=.8pt] (\i-1,0) rectangle (\i,#1);}}
+\begin{scope}[shift={(0,0)}]\world{2}{6}{38}\draw (-.4,0)--(6.4,0);\node[below] at (3,-.15){\small six at 2};\end{scope}
+\begin{scope}[shift={(14,0)}]\world{5}{1}{72}\draw (-.4,0)--(1.4,0);\node[below] at (.5,-.15){\small one at 5};\end{scope}
+\begin{scope}[shift={(23,0)}]\world{5}{1}{72}\begin{scope}[shift={(1,0)}]\world{1}{5}{22}\end{scope}\draw (-.4,0)--(6.4,0);\node[below] at (3,-.15){\small and five at 1};\end{scope}
+\draw[->,>=latex] (7.4,1.2)--(12.8,1.2) node[midway,above]{\small no worse (\pr Q)};
+\draw[->,>=latex] (16.2,1.2)--(22,1.2) node[midway,above]{\small no worse (\pr M)};
+\draw[->,>=latex] (26,5.6) to[out=155,in=25] node[midway,above=3pt]{\small better (\pr E)} (3,2.6);
+\end{tikzpicture}
+\caption{A clash is a loop. Bars are people, and their height is lifetime welfare. Here a life at $5$ stands for the superb life in \pr Q.}
+\label{fig:loop}
+\end{figure}
+
+\paragraph{Addition.} \pr{EMQ} is the mere addition paradox (Figure~\ref{fig:loop}). With $n,u$ from \pr Q and $N$ large,
+\[
+\at{(n{+}N)}2\better\at nu+\at N1\good\at nu\good\at{(n{+}N)}2
+\]
+by \pr E, \pr M and \pr Q.
+
+\paragraph{Offsetting.} Suppose \pr U holds. Take $k,u$ from Lemma~\ref{lem:lift} with $m=1$, $z=-1$, $t=3$. Then
+\[
+[-1]\good\at ku+[-1]\good\at{(k{+}1)}3
+\]
+by \pr U and \pr N. A life of suffering is at least as good as many good ones. Most of the clashes in this group
+come from this. With \pr P or \pr E the right side is better than $\at{(k{+}1)}1$, which by \pr D is at least as good as $[-1]$. With \pr O in place
+of \pr U the added lives come with one very bad life, which is lifted as well.
+
+\paragraph{Quality.} The strict clash \pr{ENDQ} needs no separability. Let $v$ be the level given by \pr Q. Lift one life from
+$-1$ to $v$ while $k$ others fall from $u$ to $v$. For large $N$,
+\[
+\at{(k{+}N)}2\better\at ku+\at N1\good\at ku+[-1]\good\at{(k{+}1)}v\good\at{(k{+}N)}2
+\]
+by \pr E, \pr D, \pr N and \pr Q. The six clashes with \pr{SEN} have the same shape. The one with \pr B and \pr W uses a crowd of mildly bad lives. With $n,v$ from \pr W, and $k,u$ lifting $n$ lives from $v$ to $-1$, for large $K$
+\begin{equation}\label{eq:bad}
+\begin{aligned}
+\at{(k{+}K)}{-1}&\better\at ku+\at K{-2}\good\at ku+\at nv\\
+&\good\at k3+\at n{-1}\better\at{(k{+}n)}{-1}\good\at{(k{+}K)}{-1}
+\end{aligned}
+\end{equation}
+by \pr E, \pr W with \pr S, \pr N, \pr E with \pr S, and \pr B. The Reverse Repugnant Conclusion was already studied in the
+1990s~\cite{carlson98,bbdf}. Thomas~\cite{thomas} reports that Carlson derived it by adapting Ng's argument~\cite{ng} to bad lives. The route
+through \pr N appears to be different.
+
+\section{What the price depends on}\label{sec:price}
+Theorem~\ref{thm:five} concerns complete and transitive comparisons on the integer scale. Changing the
+scale or giving up transitivity lowers the price by itself. Giving up completeness lowers it only if the principles are reworded too.
+
+\begin{theorem}[Infinitely better lives]\label{thm:scale}
+Let levels be pairs $(a,b)$ of integers in lexicographic order, with small steps $(a,b)\to(a,b+1)$ and barely good levels
+$(0,1),(0,2),(0,3)$. Comparing by $\sum\min(a,0)$, then $\sum a$, then $\sum b$ satisfies every principle except \pr U, in the
+strict sense. On this scale too, \pr U and \pr X clash, even in the loose sense.
+\end{theorem}
+
+This is the known way round Arrhenius's theorems, through scales on which small steps do not add up to a large
+one~\cite{thomas,carlson,thornley}. Here it takes the price from three to one. The scale has infinitely worse lives as well as
+infinitely better ones. Thornley~\cite{thornley} argues that this way round closes again once outcomes are uncertain.
+
+For comparisons that need not be complete there are two natural wordings of a principle. The \emph{demanding} one asks for a
+verdict, as in Table~\ref{tab:principles}. The \emph{permissive} one only rules out the opposite verdict: \pr M becomes ``$X$ is
+not better than $X+[x]$'', and similarly for \pr N, \pr D, \pr Q, \pr V, \pr U, \pr O and \pr W, while \pr X becomes ``$\emptyset$ is not at
+least as good as every $Y$ with only positive levels''. The strict sense changes as in Table~\ref{tab:principles}. In a ranking the two wordings agree.
+
+\begin{theorem}[Incomparability]\label{thm:incomplete}
+Consider reflexive and transitive comparisons that need not be complete. The following hold in the loose and in the strict sense.
+\begin{enumerate}\itemsep2pt
+\item[\textup{(a)}] In the demanding wording the maps are unchanged. Incomparability does not help.
+\item[\textup{(b)}] In the permissive wording, with \pr S, \pr P, \pr E and \pr B as before, all thirteen hold together.
+\item[\textup{(c)}] In the permissive wording but with \pr N demanding, a set can be satisfied if and only if it does not
+contain $\{\pr S,\pr E,\pr N,\pr B,\pr W\}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) The clash proofs never use completeness. (b) Say that $X\good Y$ when both the third ranking in Table~\ref{tab:theories} and the
+total say so. The total rules out the wrong verdict on \pr M, \pr D, \pr N and \pr X, and the other ranking on \pr Q, \pr V, \pr U, \pr O and \pr W.
+(c) Reading \eqref{eq:bad} without its \pr W step gives $\at ku+\at nv\better\at ku+\at K{-2}$, hence $\at nv\better\at K{-2}$ by
+\pr S, against even the permissive \pr W. The converse uses five comparisons, one for each principle that may be dropped.
+\end{proof}
+
+Part (b) is in the spirit of critical-range views~\cite{bbd,thornley22}, and it is cheap. A comparison that is silent often
+enough is never wrong. Part (c) says where silence stops helping. If a large loss to many must outweigh a small gain to one, then
+the paradoxes about good lives can still be avoided by incomparability and the one about bad lives cannot.
+
+\begin{theorem}[Without transitivity]\label{thm:intrans}
+There is a complete comparison that satisfies all thirteen principles in the demanding wording and the strict sense, and in which
+$X\better Y$ implies that $X$ has the greater total. In particular there are no cycles of strict betterness, and every non-empty finite set of populations has a member that no other member is better than.
+\end{theorem}
+\begin{proof}
+Let $X$ beat $Y$ if they have the same size and $X$ has the greater total, or if $Y$ is $X$ with bad lives added, or if $X$ is $Y$ with two or
+more good lives added. Put $X\good Y$ when $Y$ does not beat $X$.
+\end{proof}
+
+This comparison satisfies Arrhenius's Maximality on finite sets~\cite[\S7]{arrtrans}. His impossibility theorem
+also assumes Dominance Addition, which requires $[6]+[1]\better[5]$. Here these populations tie.
+Improving the first life and adding the second are separate steps, and without transitivity their verdicts need not combine.
+Our \pr U also applies one life at a time. For any number at once it would contradict \pr X directly.
+
+\section{Where familiar views sit}\label{sec:views}
+Say that a view is \emph{improvable} if some ranking satisfies every principle it satisfies and at least one more. This is
+relative to our list and says nothing about how much each principle matters.
+
+\begin{proposition}\label{prop:views}
+Average utilitarianism, and the view that counts only total suffering, are improvable in both senses. Total
+utilitarianism is not improvable in either. Critical-level utilitarianism with critical level $3$ is not improvable in the
+strict sense. In the loose sense, every integer critical level of $2$ or more is improvable.
+\end{proposition}
+
+Averaging violates \pr S, \pr M, \pr B, \pr D, \pr U and \pr O. Comparing by unpaid debt and then by total $-\,4\,\times$ size violates only \pr S, \pr M, \pr D, \pr U and
+\pr O. Counting only suffering violates \pr P, \pr E, \pr N, \pr W and \pr X, and putting terrible lives ahead of milder suffering repairs \pr W at no cost.
+The verdict on critical levels changes with the reading, which is a reason not to rest much on any single one.
+
+\section{Arrhenius's sixth theorem}\label{sec:sixth}
+Arrhenius's sixth theorem, as stated in~\cite{arr2011}, says that no reflexive and transitive comparison satisfies five conditions. In our setting they read as follows.
+\begin{itemize}\itemsep1pt\parskip0pt
+\item \emph{Egalitarian Dominance.} $\at nx\better B$ if $B$ has size $n\ge1$ and everyone in $B$ is below $x$.
+\item \emph{General Non-Extreme Priority.} The loose \pr N.
+\item \emph{Non-Elitism.} If $y<x-1$ then for some $n\ge1$, $\at{(n{+}1)}{x{-}1}+D\good[x]+\at ny+D$ for all $D$ within $[y,x]$.
+\item \emph{Weak Non-Sadism.} For some $x<0$ and $n\ge1$, $\at ky+C\good\at nx+C$ for all $y>0$, all $k$ and all $C$.
+\item \emph{Weak Quality Addition.} For every $X$ there are $x<0$, $m\ge1$, $u>y\ge3$ and $n\ge1$ with $\at nz+X\good B+\at mx+X$ for all $z\ge u$ and
+all $B$ within $[1,y]$.
+\end{itemize}
+We require $n\ge1$ in the first, which the original does not say. Thomas~\cite{thomas,thomasnote} found a gap in its proof and proved a corrected statement. Thornley~\cite{thornley}
+states the repair as a stronger quality condition, in which $x$ and $m$ are chosen before $X$. Sarkisyan~\cite{sark}
+gave a counterexample on a discrete scale to the theorem as stated.
+
+\begin{theorem}\label{thm:sixth}
+\textup{(a)} The repaired theorem holds for all reflexive and transitive comparisons, complete or not, and the quality condition is needed
+only for backgrounds in which every life is positive.
+\textup{(b)} For each condition in the repaired list there is a ranking that satisfies the other four.
+\textup{(c)} The seventh ranking in Table~\ref{tab:theories} satisfies all five conditions as listed.
+\end{theorem}
+
+The repair is Thomas's and Thornley's, and (c) is a second example of what Sarkisyan showed. For (b), in order, the first ranking ties all populations. The next three compare by negative, excellent and total $-\,4\,\times$ size respectively, each breaking ties by total. The fifth compares by total alone. We have not found (b) stated elsewhere, though some of these examples are folklore.
+
+\section{Limits}\label{sec:limits}
+The results are about this list. Another list would give other counts, and splitting a principle in two can raise the price without any
+change in the views. Adding a continuity principle would also change the map, for example one saying that for any number of lives at one bad level, enough lives one
+step less bad are worse. By a chain of small steps it contradicts \pr W, which all five cheapest rankings satisfy. Populations are multisets, so views on which it matters who exists are not
+covered. Welfare can be summed, which \pr E needs. Several of the rankings in Table~\ref{tab:theories} are there to show consistency. We do not
+recommend them.
+
+A proof cannot say which three principles to give up. It can say that there is no sixth way to give up only three, and that anyone who
+ranks all populations on such a scale and claims to lose fewer than three has made a mistake.
+
+\section{Verification and use of AI}\label{sec:check}
+Every theorem and proposition here is proved in Lean~4 with Mathlib. The proofs contain no gaps and use only the axioms \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The two maps are \lean{strict\_map} and \lean{ranking\_map}, and Theorem~\ref{thm:five}
+is \lean{same\_five}. The source archive includes the proofs in \lean{anc/lean/} and the axiom checks in \lean{Audit.lean}.
+
+Lean checks that the formal statements follow. It does not check that they say what the principles mean.
+
+The mathematics, the Lean proofs and the first draft were produced by Claude (Anthropic), directed by Mack Grenfell. A separate instance of the
+model, given only the definitions and the claims, independently rederived the $27$ loose clashes and built its own ranking for each of the $16$ sets.
+Another, acting as a referee, supplied the objections that led to the strict reading and to Theorem~\ref{thm:scale}. A third
+recomputed both maps and compared the text with the Lean statements. Codex (OpenAI) checked the proofs and revised the text. No person has checked the
+mathematics or the match between the formal and informal principles. The paper has not been peer reviewed.
+
+\begin{thebibliography}{99}\raggedright\small
+\bibitem{arr2011} G. Arrhenius, The impossibility of a satisfactory population ethics, in \emph{Descriptive and Normative Approaches to Human Behavior}, World Scientific, 2011, 1--26.
+\bibitem{arrtrans} G. Arrhenius, Population paradoxes without transitivity, in \emph{The Oxford Handbook of Population Ethics}, Oxford University Press, 2022, 181--203.
+\bibitem{bbd} C. Blackorby, W. Bossert and D. Donaldson, \emph{Population Issues in Social Choice Theory, Welfare Economics, and Ethics}, Cambridge University Press, 2005.
+\bibitem{bbdf} C. Blackorby, W. Bossert, D. Donaldson and M. Fleurbaey, Critical levels and the (reverse) repugnant conclusion, \emph{J. Economics} 67 (1998), 1--15.
+\bibitem{carlson} E. Carlson, On some impossibility theorems in population ethics, in \emph{The Oxford Handbook of Population Ethics}, Oxford University Press, 2022, 204--225.
+\bibitem{carlson98} E. Carlson, Mere addition and two trilemmas of population ethics, \emph{Economics and Philosophy} 14 (1998), 283--306.
+\bibitem{ge} C. Geist and U. Endriss, Automated search for impossibility theorems in social choice theory: ranking sets of objects, \emph{J. Artificial Intelligence Research} 40 (2011), 143--174.
+\bibitem{hiina} hiinaspace, \emph{pop-ethics-proofs}, 2026. \url{https://github.com/hiinaspace/pop-ethics-proofs}.
+\bibitem{huemer} M. Huemer, In defence of repugnance, \emph{Mind} 117 (2008), 899--933.
+\bibitem{ng} Y.-K. Ng, What should we do about future generations? Impossibility of Parfit's Theory X, \emph{Economics and Philosophy} 5 (1989), 235--253.
+\bibitem{parfit} D. Parfit, \emph{Reasons and Persons}, Oxford University Press, 1984.
+\bibitem{sark} A. Sarkisyan, \emph{Arrhenius's sixth impossibility theorem is false as stated: a machine-checked counterexample}, 2026. \url{https://doi.org/10.5281/zenodo.24549568}.
+\bibitem{thomasnote} T. Thomas, \emph{Reconstructing Arrhenius's impossibility theorems}, manuscript, 2016.
+\bibitem{thomas} T. Thomas, Some possibilities in population axiology, \emph{Mind} 127 (2018), 807--832.
+\bibitem{thornley} E. Thornley, The impossibility of a satisfactory population prospect axiology (independently of Finite Fine-Grainedness), \emph{Philosophical Studies} 178 (2021), 3671--3695.
+\bibitem{thornley22} E. Thornley, Critical levels, critical ranges, and imprecise exchange rates in population axiology, \emph{J. Ethics and Social Philosophy} 22(3) (2022).
+\bibitem{wn} wn-mitch, \emph{population-ethics}, 2026. \url{https://github.com/wn-mitch/population-ethics}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,5 @@
+Loose: 8192 subsets, 3672 consistent, 27 minimal clashes, 16 maximal consistent sets
+Smallest omissions: ENU, EUO, NMU, NMX, NQU
+Strict: 8192 subsets, 3552 consistent, 26 minimal clashes, 14 maximal consistent sets
+Smallest omissions: ENU, EUO, NMU, NMX, NQU
+29 loops, every step checked: 27 in the lenient map, 26 in the strict map
